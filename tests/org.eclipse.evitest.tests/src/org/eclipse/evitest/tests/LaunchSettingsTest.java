@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.File;
+import java.util.Arrays;
 import java.util.List;
 
 import org.eclipse.core.resources.IFile;
@@ -67,6 +68,10 @@ class LaunchSettingsTest {
   void resolvesTheFrameworkOfTheTests(TestFramework framework) throws CoreException {
     IProject project = TestWorkspace.createFixtureProject("settings-" + framework.id(), framework);
     String math = Fixtures.mathFile(framework);
+    File onDisk = new File(Fixtures.fixture(framework), math);
+    assertTrue(project.getFile(math).exists(), () -> project.getFile(math) + " is not in the workspace: on disk "
+        + onDisk.exists() + ", project open " + project.isOpen() + " at " + project.getLocation() + ", fixture "
+        + Arrays.toString(onDisk.getParentFile().list()));
     VitestLaunchSettings settings = VitestLaunchSettings
         .resolve(configuration(project.getName(), "/" + project.getName() + "/" + math));
     assertEquals(framework, settings.getFramework());
