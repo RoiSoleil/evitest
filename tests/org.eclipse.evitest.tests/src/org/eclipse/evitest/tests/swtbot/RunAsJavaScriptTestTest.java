@@ -148,7 +148,10 @@ class RunAsJavaScriptTestTest extends SwtBotTest {
   /** The tests of the tree under its test file, as paths of names, and the labels of the test files. */
   private static Set<String> paths(SWTBotView results, List<String> files) {
     Set<String> paths = new TreeSet<>();
-    for (SWTBotTreeItem item : results.bot().tree().getAllItems()) {
+    SWTBotTreeItem[] top = results.bot().tree().getAllItems();
+    boolean session = top.length == 1
+        && UIThreadRunnable.syncExec(() -> top[0].widget.getData() instanceof ITestRunSession);
+    for (SWTBotTreeItem item : session ? top[0].expand().getItems() : top) {
       files.add(item.getText());
       item.expand();
       for (SWTBotTreeItem child : item.getItems()) {
